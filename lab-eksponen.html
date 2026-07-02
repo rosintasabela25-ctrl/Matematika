@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorium Maya Eksponen · SMAN 2 Busungbiu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#0a0e13;
+    --board:#141d26;
+    --panel:#1a2530;
+    --panel-2:#20303b;
+    --panel-3:#233642;
+    --line:rgba(150,180,186,0.14);
+    --line-strong:rgba(150,180,186,0.28);
+    --chalk:#eef5f4;
+    --chalk-dim:#93a8ae;
+    --teal:#3fd8c4;
+    --teal-dim:#1d4b46;
+    --amber:#f2ac3c;
+    --coral:#ef6f6c;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'IBM Plex Sans',sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;width:100%;height:100%;
+    background:var(--bg-void);
+    overflow:hidden;
+    font-family:var(--font-body);
+    color:var(--chalk);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:var(--font-body);cursor:pointer;}
+  ::selection{background:var(--teal-dim);}
+
+  #stage{
+    position:absolute;top:50%;left:50%;
+    width:1280px;height:720px;
+    transform-origin:center center;
+    background:var(--board);
+    border-radius:14px;
+    box-shadow:0 0 0 1px var(--line-strong), 0 40px 100px rgba(0,0,0,0.6);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+
+  /* ---------- HEADER ---------- */
+  .topbar{
+    height:66px;min-height:66px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,var(--panel),var(--board));
+  }
+  .brand-eyebrow{
+    font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;
+    color:var(--teal);text-transform:uppercase;margin-bottom:2px;
+  }
+  .brand-title{
+    font-family:var(--font-display);font-size:21px;font-weight:600;margin:0;
+    color:var(--chalk);letter-spacing:.01em;
+  }
+  .brand-title span{color:var(--amber);}
+  .tower{display:flex;align-items:flex-end;gap:5px;height:34px;padding:0 10px;}
+  .tower i{
+    display:block;width:7px;border-radius:2px 2px 0 0;
+    background:linear-gradient(180deg,var(--teal),var(--teal-dim));
+    animation:towerGrow 2.4s ease-in-out infinite;
+  }
+  .tower i:nth-child(1){height:30%;animation-delay:0s;}
+  .tower i:nth-child(2){height:45%;animation-delay:.15s;}
+  .tower i:nth-child(3){height:65%;animation-delay:.3s;}
+  .tower i:nth-child(4){height:85%;animation-delay:.45s;}
+  .tower i:nth-child(5){height:100%;animation-delay:.6s;}
+  @keyframes towerGrow{
+    0%,100%{transform:scaleY(.55);opacity:.55;}
+    50%{transform:scaleY(1);opacity:1;}
+  }
+  .topbar-actions{display:flex;align-items:center;gap:10px;}
+  .icon-btn{
+    width:38px;height:38px;border-radius:9px;
+    background:var(--panel-2);border:1px solid var(--line);
+    color:var(--chalk);font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+    transition:.15s;
+  }
+  .icon-btn:hover{border-color:var(--teal);}
+  .reset-btn{
+    height:38px;padding:0 16px;border-radius:9px;
+    background:var(--panel-2);border:1px solid var(--coral);
+    color:var(--coral);font-weight:600;font-size:13px;letter-spacing:.02em;
+    display:flex;align-items:center;gap:6px;transition:.15s;
+  }
+  .reset-btn:hover{background:var(--coral);color:var(--board);}
+
+  /* ---------- BODY LAYOUT ---------- */
+  .body-wrap{flex:1;display:flex;min-height:0;}
+  .tabs{
+    width:98px;min-width:98px;
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    display:flex;flex-direction:column;
+    padding:14px 0;gap:4px;
+  }
+  .tab-btn{
+    background:transparent;border:none;color:var(--chalk-dim);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:12px 4px;font-size:11.5px;font-weight:500;
+    border-left:3px solid transparent;
+    transition:.15s;
+  }
+  .tab-icon{
+    font-family:var(--font-display);font-size:16px;font-weight:600;
+    width:30px;height:30px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--panel-2);color:var(--chalk-dim);
+    transition:.15s;
+  }
+  .tab-btn:hover{color:var(--chalk);}
+  .tab-btn.active{color:var(--teal);border-left-color:var(--teal);background:var(--panel-2);}
+  .tab-btn.active .tab-icon{background:var(--teal-dim);color:var(--teal);}
+
+  .panel{
+    flex:1;min-width:0;position:relative;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:26px 26px;
+    background-position:-1px -1px;
+  }
+  .tabpanel{
+    position:absolute;inset:0;padding:20px 26px;
+    display:none;flex-direction:column;
+    overflow:hidden;
+  }
+  .tabpanel.active{display:flex;}
+
+  .panel-title{
+    font-family:var(--font-display);font-size:18px;font-weight:600;
+    margin:0 0 4px 0;color:var(--chalk);
+  }
+  .panel-sub{
+    font-size:12.5px;color:var(--chalk-dim);margin:0 0 14px 0;line-height:1.5;
+  }
+
+  /* ---------- TEORI ---------- */
+  .def-box{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:10px;
+    padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:18px;
+  }
+  .def-formula{
+    font-family:var(--font-mono);font-size:22px;color:var(--amber);font-weight:600;white-space:nowrap;
+  }
+  .def-text{font-size:12px;color:var(--chalk-dim);line-height:1.5;}
+  .card-grid{
+    flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);
+    gap:12px;min-height:0;
+  }
+  .flip-card{perspective:900px;}
+  .flip-inner{
+    position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.4,.2,.2,1);
+    transform-style:preserve-3d;
+  }
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+  .flip-front,.flip-back{
+    position:absolute;inset:0;backface-visibility:hidden;
+    border-radius:10px;padding:12px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;
+    border:1px solid var(--line);cursor:pointer;
+  }
+  .flip-front{background:var(--panel-2);}
+  .flip-back{background:var(--teal-dim);transform:rotateY(180deg);}
+  .card-name{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);font-weight:600;}
+  .flip-back .card-name{color:var(--amber);}
+  .card-rule{font-family:var(--font-mono);font-size:15px;color:var(--chalk);font-weight:600;}
+  .card-example{font-family:var(--font-mono);font-size:13px;color:var(--chalk);}
+  .card-hint{font-size:10px;color:var(--chalk-dim);}
+
+  /* ---------- PROSEDUR ---------- */
+  .steps-wrap{flex:1;display:flex;flex-direction:column;gap:10px;justify-content:center;}
+  .step-row{
+    display:flex;align-items:center;gap:14px;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:12px 16px;
+  }
+  .step-num{
+    font-family:var(--font-display);font-weight:700;font-size:15px;color:var(--board);
+    background:var(--teal);width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .step-text{font-size:13px;color:var(--chalk);line-height:1.4;}
+  .step-text b{color:var(--amber);}
+  .legend-row{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap;}
+  .legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--chalk-dim);}
+  .legend-dot{width:20px;height:20px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;}
+
+  /* ---------- SIMULASI ---------- */
+  .sim-wrap{flex:1;display:grid;grid-template-columns:280px 1fr;gap:16px;min-height:0;}
+  .sim-controls{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:16px;
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .sim-label{display:flex;justify-content:space-between;font-size:12px;color:var(--chalk-dim);margin-bottom:6px;}
+  .sim-label b{font-family:var(--font-mono);color:var(--teal);font-size:14px;}
+  input[type=range]{
+    width:100%;accent-color:var(--teal);height:5px;
+  }
+  .sim-controls .reset-btn{width:100%;justify-content:center;margin-top:auto;}
+  .sim-right{display:flex;flex-direction:column;gap:12px;min-height:0;}
+  .sim-readout{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:10px;
+    padding:14px 20px;display:flex;flex-direction:column;gap:4px;
+  }
+  .sim-formula{font-family:var(--font-mono);font-size:30px;font-weight:600;color:var(--amber);}
+  .sim-steps{font-family:var(--font-mono);font-size:13px;color:var(--chalk-dim);}
+  .sim-visual{
+    flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;
+    display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:16px 20px;min-height:0;
+  }
+  .bar-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;flex:1;max-width:70px;}
+  .bar{
+    width:100%;border-radius:6px 6px 0 0;
+    background:linear-gradient(180deg,var(--teal),var(--teal-dim));
+    transition:height .4s cubic-bezier(.4,.2,.2,1);
+    box-shadow:0 0 14px rgba(63,216,196,0.25);
+  }
+  .bar-label{font-family:var(--font-mono);font-size:11px;color:var(--chalk-dim);}
+  .frac{display:flex;flex-direction:column;align-items:center;font-family:var(--font-mono);font-size:22px;color:var(--chalk);}
+  .frac-line{width:120px;height:2px;background:var(--chalk);margin:6px 0;}
+  .frac-den{font-size:16px;color:var(--chalk-dim);}
+
+  /* ---------- LKPD ---------- */
+  .lkpd-wrap{flex:1;display:flex;flex-direction:column;min-height:0;gap:10px;}
+  .lkpd-head{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+  .lkpd-identitas{display:flex;gap:8px;}
+  .lkpd-identitas input{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:7px;
+    padding:7px 10px;color:var(--chalk);font-size:12px;font-family:var(--font-body);width:150px;
+  }
+  .lkpd-identitas input:focus{outline:none;border-color:var(--teal);}
+  .lkpd-score{
+    font-family:var(--font-mono);font-size:13px;color:var(--amber);font-weight:600;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:7px 14px;
+  }
+  .lkpd-dots{display:flex;gap:7px;justify-content:center;}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--panel-3);border:1px solid var(--line);}
+  .dot.done{background:var(--teal);border-color:var(--teal);}
+  .dot.current{box-shadow:0 0 0 3px var(--teal-dim);}
+  .lkpd-card{
+    flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
+    padding:18px 26px;display:flex;flex-direction:column;gap:12px;min-height:0;justify-content:center;
+  }
+  .lkpd-qnum{font-family:var(--font-mono);font-size:11px;color:var(--teal);letter-spacing:.05em;text-transform:uppercase;}
+  .lkpd-question{font-family:var(--font-mono);font-size:22px;color:var(--chalk);font-weight:600;}
+  #qinput-area{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  #lkpd-input{
+    background:var(--board);border:1px solid var(--line-strong);border-radius:8px;
+    padding:10px 14px;color:var(--chalk);font-family:var(--font-mono);font-size:16px;width:160px;
+  }
+  #lkpd-input:focus{outline:none;border-color:var(--teal);}
+  .choice-btn{
+    background:var(--panel-3);border:1px solid var(--line);border-radius:8px;
+    padding:10px 16px;color:var(--chalk);font-family:var(--font-mono);font-size:14px;transition:.15s;
+  }
+  .choice-btn:hover{border-color:var(--teal);}
+  .choice-btn.correct{background:var(--teal-dim);border-color:var(--teal);color:var(--teal);}
+  .choice-btn.wrong{background:#3a1f1f;border-color:var(--coral);color:var(--coral);}
+  .lkpd-feedback{font-size:12.5px;min-height:18px;font-weight:500;}
+  .lkpd-feedback.ok{color:var(--teal);}
+  .lkpd-feedback.bad{color:var(--coral);}
+  .lkpd-nav{display:flex;gap:10px;justify-content:center;}
+  .nav-btn{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:8px;
+    padding:9px 16px;color:var(--chalk);font-size:12.5px;font-weight:500;transition:.15s;
+  }
+  .nav-btn:hover:not(:disabled){border-color:var(--teal);color:var(--teal);}
+  .nav-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .nav-btn.primary{background:var(--teal);color:var(--board);border-color:var(--teal);font-weight:600;}
+  .nav-btn.primary:hover{opacity:.85;}
+
+  /* ---------- PENGEMBANG ---------- */
+  .dev-wrap{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .dev-card{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .dev-card h3{margin:0 0 4px 0;font-family:var(--font-display);font-size:14px;color:var(--teal);}
+  .dev-card p{margin:0;font-size:12.5px;color:var(--chalk-dim);line-height:1.6;}
+  .dev-tag{
+    display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;
+    background:var(--panel-3);border:1px solid var(--line);border-radius:6px;padding:4px 9px;color:var(--amber);
+    width:fit-content;
+  }
+  .dev-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-eyebrow">SMAN 2 Busungbiu · Fase E · Matematika Umum</div>
+      <h1 class="brand-title">Laboratorium Maya <span>Eksponen</span></h1>
+    </div>
+    <div class="tower" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="muteBtn" title="Aktif/nonaktifkan suara">🔊</button>
+      <button class="reset-btn" id="globalReset">⟲ Reset Semua</button>
+    </div>
+  </header>
+
+  <div class="body-wrap">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="teori"><span class="tab-icon">Σ</span>Teori</button>
+      <button class="tab-btn" data-tab="prosedur"><span class="tab-icon">☰</span>Prosedur</button>
+      <button class="tab-btn" data-tab="simulasi"><span class="tab-icon">⚙</span>Simulasi</button>
+      <button class="tab-btn" data-tab="lkpd"><span class="tab-icon">✎</span>LKPD</button>
+      <button class="tab-btn" data-tab="pengembang"><span class="tab-icon">i</span>Pengembang</button>
+    </nav>
+
+    <main class="panel">
+
+      <!-- ===== TEORI ===== -->
+      <section class="tabpanel active" id="tab-teori">
+        <h2 class="panel-title">Konsep Dasar Eksponen</h2>
+        <p class="panel-sub">Eksponen (pangkat) menyatakan perkalian berulang suatu bilangan. Klik kartu di bawah untuk membalik dan melihat contohnya.</p>
+        <div class="def-box">
+          <div class="def-formula">aⁿ = a × a × a × ... × a</div>
+          <div class="def-text">dengan <b style="color:var(--chalk)">a</b> disebut basis, <b style="color:var(--chalk)">n</b> disebut pangkat (n faktor), dan a ≠ 0.</div>
+        </div>
+        <div class="card-grid" id="cardGrid"></div>
+      </section>
+
+      <!-- ===== PROSEDUR ===== -->
+      <section class="tabpanel" id="tab-prosedur">
+        <h2 class="panel-title">Prosedur Penggunaan Laboratorium</h2>
+        <p class="panel-sub">Ikuti langkah berikut untuk menjelajahi laboratorium maya ini secara berurutan.</p>
+        <div class="steps-wrap">
+          <div class="step-row"><div class="step-num">1</div><div class="step-text">Pelajari <b>sifat-sifat eksponen</b> pada tab <b>Teori</b> dengan membalik setiap kartu.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div class="step-text">Buka tab <b>Simulasi</b>, geser slider <b>Basis</b> dan <b>Pangkat</b> untuk mengamati hasil dan visualisasi pertumbuhannya.</div></div>
+          <div class="step-row"><div class="step-num">3</div><div class="step-text">Kerjakan tab <b>LKPD</b>: isi identitas, jawab tiap soal, lalu klik <b>Periksa Jawaban</b>.</div></div>
+          <div class="step-row"><div class="step-num">4</div><div class="step-text">Dengarkan efek suara sebagai umpan balik — nada naik untuk jawaban benar, nada rendah untuk jawaban yang perlu diperbaiki.</div></div>
+          <div class="step-row"><div class="step-num">5</div><div class="step-text">Gunakan tombol <b>Reset</b> kapan pun untuk mengulang dari awal.</div></div>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><span class="legend-dot">🔊</span> Aktif/nonaktifkan suara</div>
+          <div class="legend-item"><span class="legend-dot">⟲</span> Reset seluruh laboratorium</div>
+          <div class="legend-item"><span class="legend-dot">✎</span> Lembar kerja peserta didik</div>
+        </div>
+      </section>
+
+      <!-- ===== SIMULASI ===== -->
+      <section class="tabpanel" id="tab-simulasi">
+        <h2 class="panel-title">Simulasi Nilai &amp; Pertumbuhan Pangkat</h2>
+        <p class="panel-sub">Geser slider untuk mengubah basis dan pangkat, lalu amati hasil serta visualisasinya.</p>
+        <div class="sim-wrap">
+          <div class="sim-controls">
+            <div>
+              <div class="sim-label"><span>Basis (a)</span><b id="baseVal">2</b></div>
+              <input type="range" id="baseSlider" min="-5" max="5" step="1" value="2">
+            </div>
+            <div>
+              <div class="sim-label"><span>Pangkat (n)</span><b id="expVal">3</b></div>
+              <input type="range" id="expSlider" min="-3" max="6" step="1" value="3">
+            </div>
+            <button class="reset-btn" id="simReset">⟲ Reset Simulasi</button>
+          </div>
+          <div class="sim-right">
+            <div class="sim-readout">
+              <div class="sim-formula" id="simFormula">2³ = 8</div>
+              <div class="sim-steps" id="simSteps">2 × 2 × 2</div>
+            </div>
+            <div class="sim-visual" id="simVisual"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== LKPD ===== -->
+      <section class="tabpanel" id="tab-lkpd">
+        <div class="lkpd-wrap">
+          <div class="lkpd-head">
+            <div class="lkpd-identitas">
+              <input type="text" id="nama" placeholder="Nama siswa">
+              <input type="text" id="kelas" placeholder="Kelas">
+            </div>
+            <h2 class="panel-title" style="margin:0;">LKPD · Latihan Eksponen</h2>
+            <div class="lkpd-score">Skor: <span id="score">0</span>/5</div>
+          </div>
+          <div class="lkpd-dots" id="lkpdDots"></div>
+          <div class="lkpd-card">
+            <div class="lkpd-qnum">Soal <span id="qnum">1</span> dari 5</div>
+            <div class="lkpd-question" id="qtext"></div>
+            <div id="qinput-area"></div>
+            <div class="lkpd-feedback" id="feedback"></div>
+          </div>
+          <div class="lkpd-nav">
+            <button class="nav-btn" id="prevBtn">‹ Sebelumnya</button>
+            <button class="nav-btn primary" id="checkBtn">Periksa Jawaban</button>
+            <button class="nav-btn" id="nextBtn">Berikutnya ›</button>
+            <button class="nav-btn" id="resetLkpd">⟲ Reset LKPD</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PENGEMBANG ===== -->
+      <section class="tabpanel" id="tab-pengembang">
+        <h2 class="panel-title">Tentang Laboratorium Maya Ini</h2>
+        <p class="panel-sub">Informasi pengembangan dan tujuan pembelajaran aplikasi.</p>
+        <div class="dev-wrap">
+          <div class="dev-card">
+            <h3>Identitas Aplikasi</h3>
+            <p><b style="color:var(--chalk)">Laboratorium Maya Eksponen</b> dikembangkan sebagai media pembelajaran interaktif untuk mendukung materi Eksponen pada mata pelajaran Matematika Umum, Fase E, di SMAN 2 Busungbiu.</p>
+            <div class="dev-badges">
+              <span class="dev-tag">Fase E</span>
+              <span class="dev-tag">Matematika Umum</span>
+              <span class="dev-tag">Bab Eksponen</span>
+            </div>
+          </div>
+          <div class="dev-card">
+            <h3>Tim Pengembang</h3>
+            <p>Dikembangkan oleh Guru Matematika SMAN 2 Busungbiu sebagai bagian dari inovasi media pembelajaran berbasis laboratorium maya (virtual lab).</p>
+            <p style="margin-top:6px;">Dibangun dengan bantuan Claude (Anthropic) sebagai asisten pengembangan.</p>
+          </div>
+          <div class="dev-card">
+            <h3>Tujuan Pembelajaran</h3>
+            <p>Peserta didik mampu memahami konsep eksponen, menerapkan sifat-sifat eksponen dalam penyelesaian masalah, serta menginterpretasikan pertumbuhan berbasis pangkat melalui simulasi visual.</p>
+          </div>
+          <div class="dev-card">
+            <h3>Versi &amp; Teknologi</h3>
+            <p>Versi 1.0 · 2026 — dibangun dengan HTML, CSS, dan JavaScript murni, dilengkapi efek suara berbasis Web Audio API, tanpa memerlukan koneksi internet untuk berjalan.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+/* ================= SCALE TO FIT (16:9, no scroll) ================= */
+function fitStage(){
+  const stage = document.getElementById('stage');
+  const scale = Math.min(window.innerWidth/1280, window.innerHeight/720);
+  stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  stage.style.top = '50%'; stage.style.left = '50%';
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+/* ================= AUDIO ================= */
+let audioCtx = null;
+let muted = false;
+function ensureAudio(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } }
+function playTone(freq, dur=0.1, type='sine', vol=0.07){
+  if(muted) return;
+  try{
+    ensureAudio();
+    const t0 = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(vol, t0+0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0+dur+0.03);
+  }catch(e){}
+}
+function playClick(){ playTone(420,0.05,'square',0.05); }
+function playCorrect(){ playTone(660,0.09,'triangle',0.08); setTimeout(()=>playTone(880,0.13,'triangle',0.08),90); }
+function playWrong(){ playTone(190,0.2,'sawtooth',0.07); }
+function playReset(){ playTone(240,0.14,'sawtooth',0.06); setTimeout(()=>playTone(160,0.18,'sawtooth',0.06),110); }
+
+document.getElementById('muteBtn').addEventListener('click', function(){
+  muted = !muted;
+  this.textContent = muted ? '🔇' : '🔊';
+  if(!muted) playClick();
+});
+
+/* ================= TAB SWITCHING ================= */
+function showTab(name){
+  document.querySelectorAll('.tabpanel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+}
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{ playClick(); showTab(btn.dataset.tab); });
+});
+
+/* ================= TEORI: KARTU SIFAT ================= */
+const props = [
+  {name:'Perkalian', rule:'aᵐ · aⁿ = aᵐ⁺ⁿ', example:'2³ · 2² = 2⁵ = 32'},
+  {name:'Pembagian', rule:'aᵐ ÷ aⁿ = aᵐ⁻ⁿ', example:'3⁵ ÷ 3² = 3³ = 27'},
+  {name:'Pangkat Berpangkat', rule:'(aᵐ)ⁿ = aᵐˣⁿ', example:'(2²)³ = 2⁶ = 64'},
+  {name:'Perkalian Basis', rule:'(ab)ⁿ = aⁿbⁿ', example:'(2·3)² = 4·9 = 36'},
+  {name:'Pembagian Basis', rule:'(a/b)ⁿ = aⁿ/bⁿ', example:'(4/2)² = 16/4 = 4'},
+  {name:'Pangkat Nol', rule:'a⁰ = 1', example:'7⁰ = 1, a ≠ 0'},
+  {name:'Pangkat Negatif', rule:'a⁻ⁿ = 1/aⁿ', example:'2⁻³ = 1/8'},
+  {name:'Pangkat Pecahan', rule:'a^(m/n) = ⁿ√aᵐ', example:'8^(2/3) = ³√64 = 4'},
+];
+const cardGrid = document.getElementById('cardGrid');
+props.forEach((p,i)=>{
+  const card = document.createElement('div');
+  card.className = 'flip-card';
+  card.innerHTML = `
+    <div class="flip-inner">
+      <div class="flip-front">
+        <div class="card-name">${p.name}</div>
+        <div class="card-rule">${p.rule}</div>
+        <div class="card-hint">klik untuk lihat contoh</div>
+      </div>
+      <div class="flip-back">
+        <div class="card-name">Contoh</div>
+        <div class="card-example">${p.example}</div>
+      </div>
+    </div>`;
+  card.addEventListener('click', ()=>{ card.classList.toggle('flipped'); playClick(); });
+  cardGrid.appendChild(card);
+});
+
+/* ================= SIMULASI ================= */
+const baseSlider = document.getElementById('baseSlider');
+const expSlider = document.getElementById('expSlider');
+const baseVal = document.getElementById('baseVal');
+const expVal = document.getElementById('expVal');
+const simFormula = document.getElementById('simFormula');
+const simSteps = document.getElementById('simSteps');
+const simVisual = document.getElementById('simVisual');
+const supMap = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function sup(n){ return String(n).split('').map(c=>supMap[c]!==undefined?supMap[c]:c).join(''); }
+function formatNum(v){
+  if(Object.is(v,-0)) v = 0;
+  if(!isFinite(v)) return '∞';
+  return Number(v.toFixed(6)).toString();
+}
+function renderSim(){
+  const a = +baseSlider.value, n = +expSlider.value;
+  baseVal.textContent = a; expVal.textContent = n;
+  const result = Math.pow(a,n);
+  simFormula.textContent = `${a}${sup(n)} = ${formatNum(result)}`;
+
+  if(n >= 0){
+    simSteps.textContent = n===0 ? `${a}⁰ = 1 (basis apa pun, kecuali 0, berpangkat 0 hasilnya 1)` : Array(n).fill(a).join(' × ');
+    const kmax = Math.min(n,7);
+    const vals = [];
+    for(let k=0;k<=kmax;k++) vals.push(Math.pow(a,k));
+    const maxAbs = Math.max(...vals.map(v=>Math.abs(v)),1);
+    let html = '';
+    vals.forEach((v,k)=>{
+      const h = Math.max(6, Math.abs(v)/maxAbs*100);
+      html += `<div class="bar-wrap"><div class="bar" style="height:${h}%"></div><div class="bar-label">${a}${sup(k)}=${formatNum(v)}</div></div>`;
+    });
+    simVisual.innerHTML = html;
+  } else {
+    const posN = -n;
+    const denom = Math.pow(a,posN);
+    simSteps.textContent = `${a}${sup(n)} = 1 / ${a}${sup(posN)}`;
+    simVisual.innerHTML = `<div class="frac"><div>1</div><div class="frac-line"></div><div class="frac-den">${a}${sup(posN)} = ${formatNum(denom)}</div></div>`;
+  }
+  playTone(300 + n*15, 0.04, 'sine', 0.03);
+}
+baseSlider.addEventListener('input', renderSim);
+expSlider.addEventListener('input', renderSim);
+document.getElementById('simReset').addEventListener('click', ()=>{
+  baseSlider.value = 2; expSlider.value = 3; renderSim(); playReset();
+});
+renderSim();
+
+/* ================= LKPD ================= */
+const questions = [
+  {q:'Nilai dari 2³ × 2⁴ = ...', type:'input', answer:'128', hint:'Gunakan sifat aᵐ × aⁿ = aᵐ⁺ⁿ'},
+  {q:'Sederhanakan: 3⁵ ÷ 3² = ...', type:'input', answer:'27', hint:'Gunakan sifat aᵐ ÷ aⁿ = aᵐ⁻ⁿ'},
+  {q:'Nilai dari 5⁰ + 4⁰ = ...', type:'input', answer:'2', hint:'Ingat a⁰ = 1 untuk a ≠ 0'},
+  {q:'Bentuk sederhana dari 2⁻³ adalah ...', type:'choice', options:['1/8','-8','8','-1/8'], answer:'1/8', hint:'a⁻ⁿ = 1/aⁿ'},
+  {q:'Nilai dari 8^(2/3) = ...', type:'input', answer:'4', hint:'a^(m/n) = ⁿ√aᵐ'},
+];
+let currentQ = 0, score = 0;
+let answered = new Array(questions.length).fill(false);
+let correctFlags = new Array(questions.length).fill(false);
+let userAnswers = new Array(questions.length).fill('');
+
+const dotsWrap = document.getElementById('lkpdDots');
+function buildDots(){
+  dotsWrap.innerHTML = '';
+  questions.forEach((_,i)=>{
+    const d = document.createElement('span');
+    d.className = 'dot';
+    dotsWrap.appendChild(d);
+  });
+}
+buildDots();
+
+function updateDots(){
+  [...dotsWrap.children].forEach((d,i)=>{
+    d.classList.toggle('done', answered[i] && correctFlags[i]);
+    d.classList.toggle('current', i===currentQ);
+  });
+}
+function updateScore(){ document.getElementById('score').textContent = score; }
+
+function renderQuestion(){
+  const q = questions[currentQ];
+  document.getElementById('qnum').textContent = currentQ+1;
+  document.getElementById('qtext').textContent = q.q;
+  const area = document.getElementById('qinput-area');
+  const feedback = document.getElementById('feedback');
+  feedback.textContent = ''; feedback.className = 'lkpd-feedback';
+
+  if(q.type === 'input'){
+    area.innerHTML = `<input type="text" id="lkpd-input" placeholder="Ketik jawaban..." value="${userAnswers[currentQ]||''}">`;
+    document.getElementById('checkBtn').style.display = 'inline-flex';
+  } else {
+    area.innerHTML = q.options.map(o=>`<button class="choice-btn" data-val="${o}">${o}</button>`).join('');
+    document.getElementById('checkBtn').style.display = 'none';
+    area.querySelectorAll('.choice-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(answered[currentQ]) return;
+        checkAnswer(btn.dataset.val);
+      });
+    });
+  }
+
+  if(answered[currentQ]){
+    showFeedback(correctFlags[currentQ], q.hint);
+    if(q.type === 'choice'){
+      area.querySelectorAll('.choice-btn').forEach(btn=>{
+        if(btn.dataset.val.toLowerCase() === q.answer.toLowerCase()) btn.classList.add('correct');
+        else if(btn.dataset.val === userAnswers[currentQ] && !correctFlags[currentQ]) btn.classList.add('wrong');
+      });
+    }
+  }
+
+  document.getElementById('prevBtn').disabled = currentQ === 0;
+  document.getElementById('nextBtn').disabled = currentQ === questions.length-1;
+  updateDots();
+}
+
+function showFeedback(isCorrect, hint){
+  const feedback = document.getElementById('feedback');
+  if(isCorrect){
+    feedback.textContent = '✓ Benar! ' + hint;
+    feedback.className = 'lkpd-feedback ok';
+  } else {
+    feedback.textContent = '✗ Belum tepat. Petunjuk: ' + hint;
+    feedback.className = 'lkpd-feedback bad';
+  }
+}
+
+function checkAnswer(choiceVal){
+  const q = questions[currentQ];
+  let userVal;
+  if(q.type === 'input'){
+    userVal = document.getElementById('lkpd-input').value.trim();
+  } else {
+    userVal = choiceVal;
+  }
+  if(userVal === '') return;
+
+  const normalize = s => s.replace(/\s/g,'').toLowerCase();
+  const isCorrect = normalize(userVal) === normalize(q.answer);
+
+  if(!answered[currentQ]){
+    if(isCorrect) score++;
+    answered[currentQ] = true;
+    correctFlags[currentQ] = isCorrect;
+  } else if(isCorrect !== correctFlags[currentQ]){
+    if(isCorrect) score++; else score--;
+    correctFlags[currentQ] = isCorrect;
+  }
+  userAnswers[currentQ] = userVal;
+
+  isCorrect ? playCorrect() : playWrong();
+  showFeedback(isCorrect, q.hint);
+  updateScore();
+
+  if(q.type === 'choice'){
+    document.querySelectorAll('#qinput-area .choice-btn').forEach(btn=>{
+      btn.classList.remove('correct','wrong');
+      if(btn.dataset.val.toLowerCase() === q.answer.toLowerCase()) btn.classList.add('correct');
+      else if(btn.dataset.val === userVal && !isCorrect) btn.classList.add('wrong');
+    });
+  }
+  updateDots();
+}
+
+document.getElementById('checkBtn').addEventListener('click', ()=>checkAnswer());
+document.getElementById('prevBtn').addEventListener('click', ()=>{ if(currentQ>0){ currentQ--; playClick(); renderQuestion(); } });
+document.getElementById('nextBtn').addEventListener('click', ()=>{ if(currentQ<questions.length-1){ currentQ++; playClick(); renderQuestion(); } });
+document.getElementById('resetLkpd').addEventListener('click', ()=>{
+  currentQ = 0; score = 0;
+  answered.fill(false); correctFlags.fill(false); userAnswers.fill('');
+  document.getElementById('nama').value = '';
+  document.getElementById('kelas').value = '';
+  updateScore(); renderQuestion(); playReset();
+});
+
+updateScore();
+renderQuestion();
+
+/* ================= GLOBAL RESET ================= */
+document.getElementById('globalReset').addEventListener('click', ()=>{
+  document.querySelectorAll('.flip-card').forEach(c=>c.classList.remove('flipped'));
+  baseSlider.value = 2; expSlider.value = 3; renderSim();
+  currentQ = 0; score = 0;
+  answered.fill(false); correctFlags.fill(false); userAnswers.fill('');
+  document.getElementById('nama').value = '';
+  document.getElementById('kelas').value = '';
+  updateScore(); renderQuestion();
+  showTab('teori');
+  playReset();
+});
+</script>
+</body>
+</html>
